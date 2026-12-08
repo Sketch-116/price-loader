@@ -1,0 +1,8 @@
+fastapi==0.165.2
+uvicorn==0.55.0
+pandas==3.1.2
+openpyxl==3.1.5
+SQLAlchemy==2.1.10
+psycopg2-binary==2.9.13
+python-multipart==0.0.34
+Jinja2==3.1.6

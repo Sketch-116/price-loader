@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Загрузка прайсов</h1>
+    <p class="sub">Файл поставщика приводится к единому виду: артикул, наименование, цена, остаток.</p>
+  </div>
+</div>
+
+<div class="grid-upload">
+  <section class="panel" aria-labelledby="upload-title">
+    <div class="panel-head"><h2 id="upload-title">Новый прайс</h2></div>
+    <div class="panel-body">
+      {% if error %}<div class="alert alert-bad" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="/upload" enctype="multipart/form-data" data-upload>
+        <div class="field">
+          <label for="supplier">Поставщик</label>
+          <input id="supplier" type="text" name="supplier" list="suppliers" required maxlength="100"
+                 placeholder="Например, ООО Ромашка" autocomplete="off">
+          <datalist id="suppliers">
+            {% for s in suppliers %}<option value="{{ s }}">{% endfor %}
+          </datalist>
+        </div>
+        <div class="field">
+          <span class="label">Файл</span>
+          <div class="dropzone" data-dropzone>
+            <input type="file" name="file" accept=".xlsx,.csv" required aria-label="Файл прайса">
+            <div class="dropzone-title">Перетащите файл или нажмите, чтобы выбрать</div>
+            <div class="dropzone-hint">.xlsx или .csv, до {{ max_upload_mb }} МБ</div>
+            <div class="dropzone-file" data-file-name></div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Загрузить</button>
+      </form>
+
+      <dl class="rules">
+        <dt>Колонки</dt>
+        <dd>Артикул, наименование, цена, остаток, в любом порядке. Шапка над таблицей не мешает.</dd>
+        <dt>CSV</dt>
+        <dd>UTF-8 или Windows-1251, разделитель «;», «,» или табуляция.</dd>
+        <dt>Повторная загрузка</dt>
+        <dd>Полностью заменяет позиции этого поставщика. Если файл не принят, старые данные остаются.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="history-title">
+    <div class="panel-head">
+      <h2 id="history-title">Последние загрузки</h2>
+      {% if uploads %}<a href="/items">Все позиции →</a>{% endif %}
+    </div>
+    {% if uploads %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Дата, UTC</th><th>Поставщик</th><th>Файл</th><th class="num">Принято</th><th class="num">Ошибок</th></tr>
+        </thead>
+        <tbody>
+          {% for u in uploads %}
+          <tr>
+            <td class="nowrap"><a href="/uploads/{{ u.id }}">{{ u.created_at.strftime("%d.%m.%Y %H:%M") }}</a></td>
+            <td>{{ u.supplier }}</td>
+            <td class="truncate dim" title="{{ u.filename }}">{{ u.filename }}</td>
+            <td class="num"><span class="pill {{ 'pill-ok' if u.rows_ok else 'pill-zero' }}">{{ u.rows_ok }}</span></td>
+            <td class="num"><span class="pill {{ 'pill-bad' if u.rows_error else 'pill-zero' }}">{{ u.rows_error }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty"><strong>Загрузок пока нет</strong>Загрузите первый прайс в форме слева.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

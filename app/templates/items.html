@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Позиции{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Позиции</h1>
+    <p class="sub">Актуальные данные из последних загруженных прайсов.</p>
+  </div>
+  <a class="btn btn-secondary" href="/items/export.xlsx?q={{ q | urlencode }}&supplier={{ supplier | urlencode }}">Выгрузить в Excel</a>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <form class="toolbar grow-form" method="get" action="/items">
+      <input class="grow" type="search" name="q" value="{{ q }}" placeholder="Артикул или название" aria-label="Поиск">
+      <select name="supplier" aria-label="Поставщик">
+        <option value="">Все поставщики</option>
+        {% for s in suppliers %}
+        <option value="{{ s }}" {% if s == supplier %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Найти</button>
+      {% if q or supplier %}<a href="/items">Сбросить</a>{% endif %}
+    </form>
+  </div>
+
+  {% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Поставщик</th><th>Артикул</th><th>Наименование</th><th class="num">Цена, ₽</th><th class="num">Остаток</th></tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td class="nowrap dim">{{ i.supplier }}</td>
+          <td class="sku">{{ i.sku }}</td>
+          <td>{{ i.name }}</td>
+          <td class="num">{{ i.price_cents | money }}</td>
+          <td class="num {{ 'dim' if not i.stock }}">{{ i.stock if i.stock else "нет" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="foot-note">
+    Найдено: {{ total }}{% if total > limit %}. Показаны первые {{ limit }}, полный список есть в выгрузке{% endif %}
+  </div>
+  {% else %}
+  <div class="empty">
+    {% if q or supplier %}
+    <strong>Ничего не найдено</strong>Попробуйте изменить запрос или <a href="/items">сбросить фильтры</a>.
+    {% else %}
+    <strong>Позиций пока нет</strong><a href="/">Загрузите прайс</a>, и позиции появятся здесь.
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

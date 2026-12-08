@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Загрузка: {{ up.supplier }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ up.supplier }}</h1>
+    <p class="meta">
+      {{ up.filename }}<span class="sep">·</span>{{ up.created_at.strftime("%d.%m.%Y %H:%M") }} UTC<span class="sep">·</span>загрузка #{{ up.id }}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="/items?supplier={{ up.supplier | urlencode }}">Позиции поставщика</a>
+    <a class="btn btn-primary" href="/">Загрузить ещё</a>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="summary">
+    <div><span class="label">Строк с данными</span><span class="value">{{ up.rows_total }}</span></div>
+    <div><span class="label">Принято строк</span><span class="value ok">{{ up.rows_ok }}</span></div>
+    <div><span class="label">Строк с ошибками</span><span class="value {{ 'bad' if up.rows_error }}">{{ up.rows_error }}</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Строки, которые не приняты</h2>
+    {% if errors %}<span class="dim">Номера строк как в Excel</span>{% endif %}
+  </div>
+  {% if errors %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="num col-row">Строка</th><th>Причина</th></tr></thead>
+      <tbody>
+        {% for e in errors %}
+        <tr><td class="num"><span class="row-no">{{ e.row }}</span></td><td>{{ e.message }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if up.rows_error > errors_limit %}<div class="foot-note">Показаны первые {{ errors_limit }} из {{ up.rows_error }}.</div>{% endif %}
+  {% else %}
+  <div class="empty"><strong>Все строки приняты</strong>В файле не нашлось ошибок.</div>
+  {% endif %}
+</section>
+{% endblock %}

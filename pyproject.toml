@@ -1,0 +1,9 @@
+[project]
+name = "price-loader"
+version = "0.1.0"
+description = "Загрузка и нормализация прайсов поставщиков"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
